@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.4.1](https://github.com/sandovaldavid/fluentreads/compare/fluentreads-v0.4.0...fluentreads-v0.4.1) (2026-12-10)
+
+
+### Bug Fixes
+
+* **a11y:** resolve responsive interaction issues ([#45](https://github.com/sandovaldavid/fluentreads/issues/45)) ([c0f1e67](https://github.com/sandovaldavid/fluentreads/commit/c0f1e677f49103057bf2d6526bc999fe539f0675))
+* **catalog:** replace placeholder demo data with plausible values ([#80](https://github.com/sandovaldavid/fluentreads/issues/80)) ([d3247cb](https://github.com/sandovaldavid/fluentreads/commit/d3247cbf082f08ab0d021ca220c2206ad59e00ca))
+* **checkout:** verify catalog prices and make WhatsApp order totals trustworthy ([#72](https://github.com/sandovaldavid/fluentreads/issues/72)) ([abed1f9](https://github.com/sandovaldavid/fluentreads/commit/abed1f9c4b5e273ffa553089eed5e42416a813f5))
+* **ci:** restore strict astro check and trustworthy build gate ([#66](https://github.com/sandovaldavid/fluentreads/issues/66)) ([b9e91f9](https://github.com/sandovaldavid/fluentreads/commit/b9e91f998af69ca087d3cbc3a1422c22c3699427))
+* **ci:** use vercel cli in deploy workflow ([#90](https://github.com/sandovaldavid/fluentreads/issues/90)) ([c959767](https://github.com/sandovaldavid/fluentreads/commit/c9597674bd56fd79b468fe4a98383ad966bcd6a7))
+* **cms:** align Decap CMS publishing with main and remove stale integrations ([#68](https://github.com/sandovaldavid/fluentreads/issues/68)) ([c20391d](https://github.com/sandovaldavid/fluentreads/commit/c20391dc2fdca67958984b639912813b339231dc))
+* **components:** improve navigation accessibility ([#43](https://github.com/sandovaldavid/fluentreads/issues/43)) ([8db8f79](https://github.com/sandovaldavid/fluentreads/commit/8db8f79d4c25d3a73fb42421ff997e7cd54173fe))
+* **deps:** upgrade astro to 7.4.14 ([#87](https://github.com/sandovaldavid/fluentreads/issues/87)) ([92b6641](https://github.com/sandovaldavid/fluentreads/commit/92b66413cf94872e21766c2bd9913da43ed883e5))
+* **forms:** make contact and newsletter submissions reliable ([#70](https://github.com/sandovaldavid/fluentreads/issues/70)) ([3c7526b](https://github.com/sandovaldavid/fluentreads/commit/3c7526b96fbd856872957a65cb8c6af620f85252))
+* **navigation:** remove or implement broken catalog category routes ([#74](https://github.com/sandovaldavid/fluentreads/issues/74)) ([ea500a1](https://github.com/sandovaldavid/fluentreads/commit/ea500a10999a22daa0e679aacf3186445d2a7951))
+* **pwa:** prevent stale prices and unsafe caching in the service worker ([#73](https://github.com/sandovaldavid/fluentreads/issues/73)) ([5592456](https://github.com/sandovaldavid/fluentreads/commit/5592456555114b1e370f5f10b21433947b6102b6))
+* **security:** add browser security headers and harden third-party scripts ([#71](https://github.com/sandovaldavid/fluentreads/issues/71)) ([6cb05d9](https://github.com/sandovaldavid/fluentreads/commit/6cb05d9e01cabcfadbcf7767dc61e197b7321cf1))
+* **seo:** correct social metadata and remove unsupported structured data claims ([#75](https://github.com/sandovaldavid/fluentreads/issues/75)) ([3c532a3](https://github.com/sandovaldavid/fluentreads/commit/3c532a340a81ba470c93553b1a2e1e44e209b1b5))
+
+
+### Performance Improvements
+
+* **catalog:** remove artificial latency and make featured content deterministic ([#76](https://github.com/sandovaldavid/fluentreads/issues/76)) ([cab5e93](https://github.com/sandovaldavid/fluentreads/commit/cab5e93f5fff003704425b591975332b36ec1aba))
+
 ## [0.1.0](https://github.com/sandovaldavid/fluentreads/compare/fluentreads-v0.0.1...fluentreads-v0.1.0) (2026-07-16)
 
 
