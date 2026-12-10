@@ -9,7 +9,15 @@ import prettier from 'eslint-config-prettier';
 
 export default [
   {
-    ignores: ['dist/', '.astro/', 'node_modules/', 'public/', '*.config.mjs', '*.config.cjs'],
+    ignores: [
+      'dist/',
+      '.astro/',
+      'node_modules/',
+      'public/',
+      '*.config.mjs',
+      '*.config.cjs',
+      'playwright.config.ts',
+    ],
   },
   {
     ...js.configs.recommended,
@@ -31,6 +39,7 @@ export default [
         document: 'readonly',
         localStorage: 'readonly',
         sessionStorage: 'readonly',
+        caches: 'readonly',
         navigator: 'readonly',
         fetch: 'readonly',
         setTimeout: 'readonly',
@@ -98,6 +107,7 @@ export default [
         // DOM types
         Image: 'readonly',
         NodeListOf: 'readonly',
+        Storage: 'readonly',
       },
     },
     plugins: {
@@ -164,6 +174,7 @@ export default [
         document: 'readonly',
         localStorage: 'readonly',
         sessionStorage: 'readonly',
+        caches: 'readonly',
         navigator: 'readonly',
         fetch: 'readonly',
         setTimeout: 'readonly',

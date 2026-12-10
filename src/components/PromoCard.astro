@@ -1,7 +1,6 @@
 ---
 import Button from './Button.astro';
 import DiscountBadge from './DiscountBadge.astro';
-import ArrowRightIcon from './icons/ArrowRight.astro';
 
 interface OfferProps {
   id?: string;
@@ -13,7 +12,6 @@ interface OfferProps {
   salePrice: number;
   image: string;
   link: string;
-  detailsLink?: string; // Optional details link
 }
 
 interface Props {
@@ -24,13 +22,12 @@ interface Props {
 
 const { Offer, index, size = 'large' } = Astro.props;
 
-// Extract ID and type from the link if they aren't provided directly
+// Offers are their own catalog entity (src/data/offers.json), resolved at
+// checkout the same way books/packs/exams are — never a guess based on the
+// offer id's naming, and never a book/pack id (offers aren't 1:1 with a
+// single product).
 const offerId = Offer.id || (Offer.link ? Offer.link.replace('/checkout/', '') : '');
-const offerType = Offer.type || (offerId.startsWith('pack-') ? 'pack' : 'book');
-
-// Default details link if not provided
-const detailsLink =
-  Offer.detailsLink || `/ofertas/${Offer.title.toLowerCase().replace(/\s+/g, '-')}`;
+const offerType = 'offer';
 
 // Animation delay based on index
 const animationDelay = `${(index % 3) * 0.15}s`;
@@ -119,25 +116,10 @@ const priceSize = isSmallLayout ? 'text-sm' : isMediumLayout ? 'text-base' : 'te
 
       <!-- Action buttons - full width -->
       <div class="flex w-full flex-wrap gap-1 sm:gap-2">
-        <!-- For small size, only show the buy button -->
-        {
-          !isSmallLayout && (
-            <Button
-              variant="outline"
-              size={buttonSize}
-              href={detailsLink}
-              class="flex flex-1 items-center justify-center"
-            >
-              {isSmallLayout ? '' : 'Detalles'}
-              <ArrowRightIcon class={`${isSmallLayout ? 'h-2 w-2' : 'ml-1 h-3 w-3'}`} />
-            </Button>
-          )
-        }
-
         <Button
           variant="primary"
           size={buttonSize}
-          class={`${isSmallLayout ? 'w-full' : 'flex-1'} flex items-center justify-center promo-add-to-cart cursor-pointer`}
+          class="promo-add-to-cart flex w-full flex-1 cursor-pointer items-center justify-center"
           data-id={offerId}
           data-title={Offer.title}
           data-price={Offer.salePrice}
@@ -185,17 +167,6 @@ const priceSize = isSmallLayout ? 'text-sm' : isMediumLayout ? 'text-base' : 'te
 
             {/* Action buttons */}
             <div class="ml-4 flex space-x-3">
-              {/* View Details Button */}
-              <Button
-                variant="outline"
-                size="small"
-                href={detailsLink}
-                class="group flex items-center gap-1"
-              >
-                Detalles
-                <ArrowRightIcon class="h-4 w-4 transform transition-transform group-hover:translate-x-1" />
-              </Button>
-
               {/* Buy Now Button */}
               <Button
                 variant="primary"
@@ -218,7 +189,7 @@ const priceSize = isSmallLayout ? 'text-sm' : isMediumLayout ? 'text-base' : 'te
 </div>
 
 <script>
-  import { CartManager } from '../utils/cartManager';
+  import { CartManager, type ProductType } from '../utils/cartManager';
 
   document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.promo-add-to-cart').forEach((btn) => {
@@ -227,20 +198,12 @@ const priceSize = isSmallLayout ? 'text-sm' : isMediumLayout ? 'text-base' : 'te
         e.stopPropagation();
 
         const id = btn.getAttribute('data-id');
-        const title = btn.getAttribute('data-title');
-        const priceStr = btn.getAttribute('data-price');
-        const image = btn.getAttribute('data-image');
         const type = btn.getAttribute('data-type');
 
-        if (id && title && priceStr && image && type) {
-          CartManager.addItem({
-            id,
-            title,
-            price: parseFloat(priceStr),
-            image,
-            type: type as any,
-          });
-
+        if (id && type) {
+          // Only identity is persisted — price/title are resolved from the
+          // canonical catalog at checkout, never trusted from this button.
+          CartManager.addItem(id, type as ProductType);
           window.location.href = '/checkout';
         }
       });

@@ -5,7 +5,7 @@ import SectionTitle from '../SectionTitle.astro';
 import MediaCarousel from '../MediaCarousel.astro';
 import SocialShareButtons from '../SocialShareButtons.astro';
 import ValueCard from './ValueCard.astro';
-import type { Exam } from '../../types/exam';
+import type { Exam } from '../../types/content';
 import WhatsAppIcon from '../icons/WhatsApp.astro';
 import CartIcon from '../icons/Cart.astro';
 import CheckIcon from '../icons/Check.astro';
@@ -15,7 +15,7 @@ import { difficultyConfig } from '../../utils/examTags';
 import { formatConfig } from '../../utils/bookTags';
 import { generateRecommendations } from '../../utils/RelatedProducts';
 import '../../styles/ProductDetail.css';
-import editorialData from '../../data/editorial.json';
+import { getCollection } from 'astro:content';
 import ProductCard from '../ProductCard.astro';
 import DiscountBadge from '../DiscountBadge.astro';
 import type { Product } from '../../types/product';
@@ -82,6 +82,9 @@ const levelDisplay =
     : null;
 const formatTags = exam.formatTags || [];
 
+// Get editorial information (used for related product cards below)
+const editorialData = (await getCollection('editorial')).map((entry) => entry.data);
+
 // Get recommendations
 const finalRecommendations = generateRecommendations(exam, relatedProducts, 4);
 
@@ -92,35 +95,13 @@ const shareTitle = exam.title;
 const shareDescription =
   exam.description.substring(0, 100) + (exam.description.length > 100 ? '...' : '');
 const shareImage = exam.coverImage;
-
-// SEO JSON-LD
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'Product',
-  name: exam.title,
-  description: exam.description,
-  image: exam.coverImage,
-  offers: {
-    '@type': 'Offer',
-    price: discountedPrice,
-    priceCurrency: 'PEN',
-    availability: 'https://schema.org/InStock',
-  },
-  category: `Examen ${exam.examType}`,
-  aggregateRating: exam.rating
-    ? {
-        '@type': 'AggregateRating',
-        ratingValue: exam.rating.score,
-        reviewCount: exam.rating.reviewCount,
-      }
-    : undefined,
-};
 ---
 
+<!-- JSON-LD for this page is already emitted by Layout.astro (fed from
+     src/pages/catalogo/examenes-internacionales/[id].astro's structuredData
+     prop) — this component used to emit a second, duplicate/conflicting
+     Product schema with an unverified aggregateRating. See issue #58. -->
 <div class="product-detail-container bg-gray-50">
-  <!-- JSON-LD Schema for SEO -->
-  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} is:inline />
-
   <div class="mx-auto max-w-6xl px-4 py-6 sm:px-6 md:py-8">
     <!-- Breadcrumbs -->
     <nav
@@ -532,7 +513,7 @@ const jsonLd = {
 </div>
 
 <script>
-  import { CartManager } from '../../utils/cartManager';
+  import { CartManager, type ProductType } from '../../utils/cartManager';
 
   document.addEventListener('DOMContentLoaded', () => {
     // Add event listeners to "Add to Cart" buttons
@@ -541,24 +522,15 @@ const jsonLd = {
       btn.addEventListener('click', () => {
         const productId = btn.getAttribute('data-id');
         const productTitle = btn.getAttribute('data-title');
-        const productPriceStr = btn.getAttribute('data-price');
-        const productImage = btn.getAttribute('data-image');
         const productType = btn.getAttribute('data-type');
 
-        if (productId && productTitle && productPriceStr && productImage && productType) {
-          const productPrice = parseFloat(productPriceStr);
-
-          // Add item to cart using CartManager
-          CartManager.addItem({
-            id: productId,
-            title: productTitle,
-            price: productPrice,
-            image: productImage,
-            type: productType as 'book' | 'exam' | 'pack',
-          });
+        if (productId && productType) {
+          // Only identity is persisted — price/title are resolved from the
+          // canonical catalog at checkout, never trusted from this button.
+          CartManager.addItem(productId, productType as ProductType);
 
           // Show success message
-          CartManager.showNotification(`"${productTitle}" agregado al carrito`);
+          CartManager.showNotification(`"${productTitle || 'Producto'}" agregado al carrito`);
 
           // Dispatch event to notify other components about cart update
           window.dispatchEvent(new CustomEvent('cartUpdated'));

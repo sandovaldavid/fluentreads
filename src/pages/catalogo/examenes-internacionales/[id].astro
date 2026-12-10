@@ -1,21 +1,20 @@
 ---
+import { getCollection } from 'astro:content';
 import Layout from '../../../layouts/Layout.astro';
 import ExamDetails from '../../../components/details/ExamDetails.astro';
-import examsData from '../../../data/exams.json';
 import siteInfo from '../../../data/page-information.json';
 import { siteConfig } from '@config/site';
-import type { Exam } from '../../../types/exam';
+import type { Exam } from '../../../types/content';
 import type { Product } from '../../../types/product';
 import { difficultyConfig } from '../../../utils/examTags';
 import { getProductsByType } from '../../../utils/listProducts';
 
 export async function getStaticPaths() {
-  // Ensure examsData is treated as an array
-  const examArray = Array.isArray(examsData) ? examsData : [examsData];
+  const exams = await getCollection('exams');
 
-  return examArray.map((exam) => ({
-    params: { id: exam.id },
-    props: { exam },
+  return exams.map((entry) => ({
+    params: { id: entry.data.id },
+    props: { exam: entry.data },
   }));
 }
 
@@ -26,7 +25,7 @@ interface Props {
 const { exam }: Props = Astro.props;
 
 // Get related exams and other products that might be related
-const productsData = getProductsByType('exam', 8);
+const productsData = await getProductsByType('exam', 8);
 const relatedProducts: Product[] = productsData
   .filter(
     (item) =>
@@ -61,7 +60,10 @@ const description =
 const siteUrl = new URL(siteConfig.url);
 const canonicalURL = new URL(`/catalogo/examenes-internacionales/${exam.id}`, siteUrl);
 
-// Structured data for rich snippets
+// Structured data for rich snippets. No priceValidUntil (there's no actual
+// expiring offer to report), no aggregateRating (the rating in exams.json
+// isn't backed by verified, visible reviews) — emitting either would be an
+// unsupported claim to search engines. See issue #58.
 const structuredData = {
   '@context': 'https://schema.org',
   '@type': 'Product',
@@ -75,23 +77,11 @@ const structuredData = {
     priceCurrency: 'PEN',
     availability: 'https://schema.org/InStock',
     url: canonicalURL.toString(),
-    priceValidUntil: new Date(new Date().setFullYear(new Date().getFullYear() + 1))
-      .toISOString()
-      .split('T')[0],
   },
   brand: {
     '@type': 'Brand',
     name: exam.examType || siteInfo.siteName,
   },
-  aggregateRating: exam.rating
-    ? {
-        '@type': 'AggregateRating',
-        ratingValue: exam.rating.score,
-        reviewCount: exam.rating.reviewCount,
-        bestRating: '5',
-        worstRating: '1',
-      }
-    : undefined,
 };
 
 // Breadcrumb structured data

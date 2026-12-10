@@ -1,6 +1,6 @@
-import type { Book } from '../types/book';
-import type { Exam } from '../types/exam';
-import type { Pack } from '../types/pack';
+import type { Book } from '../types/content';
+import type { Exam } from '../types/content';
+import type { Pack } from '../types/content';
 import type { Product } from '../types/product';
 
 /**
@@ -26,51 +26,6 @@ export function bookToProduct(book: Book): Product {
 }
 
 /**
- * Converts an Exam object to a standardized Product type
- */
-export function examToProduct(exam: Exam): Product {
-  return {
-    id: exam.id,
-    title: exam.title,
-    editorialId: '', // Exams might not have editorialId
-    price: exam.price,
-    discount: exam.discount,
-    level: exam.difficulty, // Map difficulty to level for Product type
-    popularityTags: exam.popularityTags || [],
-    coverImage: exam.coverImage,
-    rating: exam.rating,
-    formatTags: exam.formatTags || [],
-    featured: exam.featured,
-    detailsLink: exam.detailsLink,
-    altText: exam.altText,
-    examType: exam.examType,
-    productType: 'exam',
-  };
-}
-
-/**
- * Converts a Pack object to a standardized Product type
- */
-export function packToProduct(pack: Pack): Product {
-  return {
-    id: pack.id,
-    title: pack.title,
-    editorialId: '', // Packs might not have editorialId
-    price: pack.price,
-    discount: pack.discount,
-    level: pack.level,
-    popularityTags: pack.popularityTags || [],
-    coverImage: pack.coverImage,
-    rating: pack.rating,
-    formatTags: pack.formatTags || [],
-    featured: pack.featured,
-    detailsLink: pack.detailsLink,
-    altText: pack.altText,
-    productType: 'pack',
-  };
-}
-
-/**
  * Generate recommendations based on a product and related products
  *
  * @param product The main product (book, pack, or exam)
@@ -92,13 +47,14 @@ export function generateRecommendations(
   }
 
   // Sort related products by relevance
-  // First prioritize those that match the same level
-  const sameLevel = filteredRelated.filter((p) => p.level === product.level);
+  // First prioritize those that match the same level (exams carry difficulty)
+  const productLevel = 'level' in product ? product.level : undefined;
+  const sameLevel = filteredRelated.filter((p) => p.level === productLevel);
 
   // Then prioritize those that match any format tags
   const hasMatchingFormat = filteredRelated.filter((p) => {
     if (!product.formatTags || !p.formatTags) return false;
-    return p.formatTags.some((tag) => product.formatTags?.includes(tag));
+    return p.formatTags.some((tag) => (product.formatTags as readonly string[]).includes(tag));
   });
 
   // Combine and deduplicate
@@ -123,12 +79,4 @@ export function generateRecommendations(
 
   // If we have too many, trim to requested count
   return result.slice(0, count);
-}
-
-/**
- * Calculate discounted price for a product if discount is available
- */
-export function calculateDiscountedPrice(product: Product): number {
-  const hasDiscount = product.discount && product.discount > 0;
-  return hasDiscount ? product.price * (1 - (product.discount || 0) / 100) : product.price;
 }
